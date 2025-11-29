@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, height=1080">
+    <title>Combien vaut ton prénom ?</title>
+    <style>
+        /* ========================================
+           FONTS & RESET
+           ======================================== */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: #ffffff;
+            overflow: hidden;
+            width: 1920px;
+            height: 1080px;
+            position: relative;
+        }
+
+        /* ========================================
+           MAIN LAYOUT
+           ======================================== */
+        .container {
+            width: 100%;
+            height: 100%;
+            padding: 40px;
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            gap: 30px;
+        }
+
+        /* ========================================
+           HEADER / TITLE
+           ======================================== */
+        .header {
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 72px;
+            font-weight: 900;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #ff006e, #8338ec, #3a86ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 40px rgba(255, 0, 110, 0.5);
+            letter-spacing: 4px;
+        }
+
+        /* ========================================
+           MAIN CONTENT AREA
+           ======================================== */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 450px;
+            gap: 30px;
+            height: 100%;
+        }
+
+        /* ========================================
+           LEADERBOARD
+           ======================================== */
+        .leaderboard {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            overflow-y: auto;
+            max-height: 700px;
+        }
+
+        .leaderboard h2 {
+            font-size: 36px;
+            margin-bottom: 20px;
+            color: #8338ec;
+        }
+
+        .leaderboard table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .leaderboard th {
+            background: rgba(131, 56, 236, 0.3);
+            padding: 15px;
+            text-align: left;
+            font-size: 24px;
+            font-weight: 700;
+            border-bottom: 2px solid rgba(131, 56, 236, 0.5);
+        }
+
+        .leaderboard th:first-child {
+            width: 80px;
+            text-align: center;
+        }
+
+        .leaderboard td {
+            padding: 20px 15px;
+            font-size: 28px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .leaderboard td:first-child {
+            text-align: center;
+            font-weight: 700;
+            font-size: 32px;
+        }
+
+        .leaderboard tr.rank-1 {
+            background: linear-gradient(90deg, rgba(255, 215, 0, 0.2), rgba(255, 215, 0, 0.05));
+            border-left: 5px solid #FFD700;
+        }
+
+        .leaderboard tr.rank-2 {
+            background: linear-gradient(90deg, rgba(192, 192, 192, 0.2), rgba(192, 192, 192, 0.05));
+            border-left: 5px solid #C0C0C0;
+        }
+
+        .leaderboard tr.rank-3 {
+            background: linear-gradient(90deg, rgba(205, 127, 50, 0.2), rgba(205, 127, 50, 0.05));
+            border-left: 5px solid #CD7F32;
+        }
+
+        .leaderboard tr.highlight {
+            animation: pulse 0.6s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { background-color: rgba(255, 255, 255, 0.05); }
+            50% { background-color: rgba(131, 56, 236, 0.4); }
+        }
+
+        .score {
+            font-weight: 700;
+            color: #3a86ff;
+        }
+
+        /* ========================================
+           RIGHT PANEL
+           ======================================== */
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .info-box {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .info-box h3 {
+            font-size: 20px;
+            color: #8338ec;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .info-box .value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .info-box .amount {
+            font-size: 28px;
+            color: #3a86ff;
+            margin-top: 5px;
+        }
+
+        /* ========================================
+           MULTIPLIER DISPLAY
+           ======================================== */
+        .multiplier-box {
+            background: linear-gradient(135deg, rgba(255, 0, 110, 0.2), rgba(131, 56, 236, 0.2));
+            border: 3px solid #ff006e;
+            text-align: center;
+        }
+
+        .multiplier-box .value {
+            font-size: 80px;
+            font-weight: 900;
+            color: #ff006e;
+            text-shadow: 0 0 20px rgba(255, 0, 110, 0.8);
+        }
+
+        .multiplier-box .value.animate {
+            animation: bounce 0.6s ease;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+
+        /* ========================================
+           SPIN WHEEL
+           ======================================== */
+        .wheel-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .wheel-container h3 {
+            font-size: 20px;
+            color: #8338ec;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .wheel {
+            width: 280px;
+            height: 280px;
+            position: relative;
+            border-radius: 50%;
+            border: 8px solid #ff006e;
+            box-shadow: 0 0 30px rgba(255, 0, 110, 0.5);
+            transition: transform 3s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+        }
+
+        .wheel-segment {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            transform-origin: 100% 100%;
+            clip-path: polygon(0 0, 100% 0, 100% 100%);
+        }
+
+        .wheel-label {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: flex-start;
+            justify-content: flex-end;
+            padding: 40px 45px 0 0;
+            font-size: 24px;
+            font-weight: 900;
+            color: #ffffff;
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+        }
+
+        .wheel-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: #ff006e;
+            border-radius: 50%;
+            border: 5px solid #ffffff;
+            z-index: 10;
+            box-shadow: 0 0 20px rgba(255, 0, 110, 0.8);
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 40px solid #ffbe0b;
+            z-index: 11;
+            filter: drop-shadow(0 0 10px rgba(255, 190, 11, 0.8));
+        }
+
+        .spin-button {
+            padding: 15px 40px;
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ff006e, #8338ec);
+            color: #ffffff;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(255, 0, 110, 0.4);
+        }
+
+        .spin-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 0, 110, 0.6);
+        }
+
+        .spin-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* ========================================
+           CONTROLS (BOTTOM)
+           ======================================== */
+        .controls {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px 30px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .controls input {
+            padding: 12px 20px;
+            font-size: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .controls input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .controls input:focus {
+            outline: none;
+            border-color: #8338ec;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .controls button {
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: 600;
+            background: #8338ec;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .controls button:hover:not(:disabled) {
+            background: #9d4edd;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(131, 56, 236, 0.4);
+        }
+
+        .controls button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .controls button.danger {
+            background: #d62828;
+        }
+
+        .controls button.danger:hover:not(:disabled) {
+            background: #f25050;
+        }
+
+        .controls .divider {
+            width: 2px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .controls input[type="file"] {
+            display: none;
+        }
+
+        .controls label.file-label {
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: 600;
+            background: #3a86ff;
+            color: #ffffff;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .controls label.file-label:hover {
+            background: #5a9fff;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(58, 134, 255, 0.4);
+        }
+
+        /* ========================================
+           SCROLLBAR STYLING
+           ======================================== */
+        .leaderboard::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .leaderboard::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .leaderboard::-webkit-scrollbar-thumb {
+            background: rgba(131, 56, 236, 0.5);
+            border-radius: 10px;
+        }
+
+        .leaderboard::-webkit-scrollbar-thumb:hover {
+            background: rgba(131, 56, 236, 0.7);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <h1>Combien vaut ton prénom ?</h1>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div class="main-content">
+            <!-- LEADERBOARD -->
+            <div class="leaderboard">
+                <h2>🏆 Classement</h2>
+                <table id="leaderboardTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Prénom</th>
+                            <th>Score</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboardBody">
+                        <!-- Rows will be inserted here by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- RIGHT PANEL -->
+            <div class="right-panel">
+                <!-- CURRENT MULTIPLIER -->
+                <div class="info-box multiplier-box">
+                    <h3>Multiplicateur Actuel</h3>
+                    <div class="value" id="currentMultiplier">x1</div>
+                </div>
+
+                <!-- SPIN WHEEL -->
+                <div class="wheel-container">
+                    <h3>Roue de la Chance</h3>
+                    <div class="wheel" id="wheel">
+                        <div class="wheel-pointer"></div>
+                        <!-- Segments will be generated by JavaScript -->
+                    </div>
+                    <button class="spin-button" id="spinButton">Lancer la Roue</button>
+                </div>
+
+                <!-- LAST DONOR -->
+                <div class="info-box">
+                    <h3>Dernier Donateur</h3>
+                    <div class="value" id="lastDonorName">-</div>
+                    <div class="amount" id="lastDonorAmount">-</div>
+                </div>
+
+                <!-- TOP DONOR -->
+                <div class="info-box">
+                    <h3>Top Donateur</h3>
+                    <div class="value" id="topDonorName">-</div>
+                    <div class="amount" id="topDonorAmount">-</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="controls">
+            <input type="text" id="nameInput" placeholder="Prénom" />
+            <input type="number" id="amountInput" placeholder="Montant (€)" step="0.01" min="0.01" />
+            <button id="addGiftButton">Ajouter le Cadeau</button>
+            <button id="undoButton" disabled>Annuler le Dernier</button>
+
+            <div class="divider"></div>
+
+            <button id="resetButton" class="danger">Reset Session</button>
+
+            <div class="divider"></div>
+
+            <button id="exportButton">Exporter JSON</button>
+            <label for="importFile" class="file-label">Importer JSON</label>
+            <input type="file" id="importFile" accept=".json" />
+        </div>
+    </div>
+
+    <script>
+        /* ========================================
+           STATE MANAGEMENT
+           ======================================== */
+
+        // Application state structure:
+        // {
+        //   players: { "name": { score: number, totalContributed: number } },
+        //   currentMultiplier: number,
+        //   lastDonor: { name: string, amount: number } | null,
+        //   history: Array<{ name: string, amount: number, multiplier: number }>
+        // }
+
+        let state = {
+            players: {},           // { "John": { score: 100, totalContributed: 50 } }
+            currentMultiplier: 1,  // Current wheel multiplier
+            lastDonor: null,       // { name: "John", amount: 10 }
+            history: []            // Stack of gift events for undo
+        };
+
+        /* ========================================
+           WHEEL CONFIGURATION
+           ======================================== */
+
+        // Wheel segments: { value: multiplier, probability: 0-100, color: hex }
+        // Total probability should sum to 100%
+        const WHEEL_CONFIG = [
+            { value: 1, probability: 10, color: '#3a86ff' },  // 10%
+            { value: 1, probability: 10, color: '#4895ef' },  // 10%
+            { value: 1, probability: 10, color: '#3a86ff' },  // 10%
+            { value: 1, probability: 10, color: '#4895ef' },  // 10%
+            { value: 1, probability: 10, color: '#3a86ff' },  // 10%
+            { value: 1, probability: 10, color: '#4895ef' },  // 10% (total 60%)
+            { value: 2, probability: 10, color: '#8338ec' },  // 10%
+            { value: 2, probability: 10, color: '#9d4edd' },  // 10%
+            { value: 2, probability: 10, color: '#8338ec' },  // 10% (total 30%)
+            { value: 5, probability: 9, color: '#ff006e' },   // 9%
+            { value: 10, probability: 1, color: '#ffbe0b' }   // 1%
+        ];
+
+        const SPIN_DURATION = 3000; // milliseconds
+
+        /* ========================================
+           INITIALIZATION
+           ======================================== */
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeWheel();
+            loadState();
+            render();
+            attachEventListeners();
+        });
+
+        /* ========================================
+           WHEEL SETUP
+           ======================================== */
+
+        function initializeWheel() {
+            const wheel = document.getElementById('wheel');
+            const totalSegments = WHEEL_CONFIG.length;
+            const degreesPerSegment = 360 / totalSegments;
+
+            WHEEL_CONFIG.forEach((segment, index) => {
+                const segmentDiv = document.createElement('div');
+                segmentDiv.className = 'wheel-segment';
+                segmentDiv.style.backgroundColor = segment.color;
+                segmentDiv.style.transform = `rotate(${index * degreesPerSegment}deg)`;
+
+                const label = document.createElement('div');
+                label.className = 'wheel-label';
+                label.textContent = `x${segment.value}`;
+                label.style.transform = `rotate(${degreesPerSegment / 2}deg)`;
+
+                segmentDiv.appendChild(label);
+                wheel.appendChild(segmentDiv);
+            });
+
+            // Add center circle
+            const center = document.createElement('div');
+            center.className = 'wheel-center';
+            wheel.appendChild(center);
+        }
+
+        /* ========================================
+           EVENT LISTENERS
+           ======================================== */
+
+        function attachEventListeners() {
+            document.getElementById('addGiftButton').addEventListener('click', addGift);
+            document.getElementById('undoButton').addEventListener('click', undoLastGift);
+            document.getElementById('resetButton').addEventListener('click', resetSession);
+            document.getElementById('spinButton').addEventListener('click', spinWheel);
+            document.getElementById('exportButton').addEventListener('click', exportData);
+            document.getElementById('importFile').addEventListener('change', importData);
+
+            // Allow Enter key to add gift
+            document.getElementById('nameInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') addGift();
+            });
+            document.getElementById('amountInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') addGift();
+            });
+        }
+
+        /* ========================================
+           CORE FUNCTIONS
+           ======================================== */
+
+        /**
+         * Add a gift to a player's score
+         * Applies current multiplier to the gift amount
+         * Updates leaderboard, last donor, and top donor
+         */
+        function addGift() {
+            const nameInput = document.getElementById('nameInput');
+            const amountInput = document.getElementById('amountInput');
+
+            const name = nameInput.value.trim();
+            const baseAmount = parseFloat(amountInput.value);
+
+            // Validation
+            if (!name) {
+                alert('Veuillez entrer un prénom.');
+                return;
+            }
+            if (!baseAmount || baseAmount <= 0) {
+                alert('Veuillez entrer un montant valide.');
+                return;
+            }
+
+            // Calculate final amount with multiplier
+            const finalAmount = baseAmount * state.currentMultiplier;
+
+            // Initialize player if new
+            if (!state.players[name]) {
+                state.players[name] = {
+                    score: 0,
+                    totalContributed: 0
+                };
+            }
+
+            // Update player data
+            state.players[name].score += finalAmount;
+            state.players[name].totalContributed += baseAmount;
+
+            // Update last donor
+            state.lastDonor = {
+                name: name,
+                amount: finalAmount
+            };
+
+            // Add to history for undo
+            state.history.push({
+                name: name,
+                amount: finalAmount,
+                baseAmount: baseAmount,
+                multiplier: state.currentMultiplier
+            });
+
+            // Clear inputs
+            nameInput.value = '';
+            amountInput.value = '';
+            nameInput.focus();
+
+            // Save and render
+            saveState();
+            render();
+
+            // Highlight the updated row
+            highlightPlayer(name);
+        }
+
+        /**
+         * Undo the last gift action
+         * Removes the effect from player's score
+         * If score reaches 0 and no history remains, removes the player
+         */
+        function undoLastGift() {
+            if (state.history.length === 0) return;
+
+            const lastEvent = state.history.pop();
+            const player = state.players[lastEvent.name];
+
+            if (player) {
+                player.score -= lastEvent.amount;
+                player.totalContributed -= lastEvent.baseAmount;
+
+                // Remove player if they have no remaining score/contributions
+                if (player.score <= 0.001 && player.totalContributed <= 0.001) {
+                    delete state.players[lastEvent.name];
+                }
+            }
+
+            // Update last donor from history
+            if (state.history.length > 0) {
+                const prevEvent = state.history[state.history.length - 1];
+                state.lastDonor = {
+                    name: prevEvent.name,
+                    amount: prevEvent.amount
+                };
+            } else {
+                state.lastDonor = null;
+            }
+
+            saveState();
+            render();
+        }
+
+        /**
+         * Reset the entire session
+         * Clears all players, scores, history, and resets multiplier
+         */
+        function resetSession() {
+            if (!confirm('Êtes-vous sûr de vouloir réinitialiser toute la session ?')) {
+                return;
+            }
+
+            state = {
+                players: {},
+                currentMultiplier: 1,
+                lastDonor: null,
+                history: []
+            };
+
+            saveState();
+            render();
+        }
+
+        /**
+         * Spin the wheel to determine new multiplier
+         * Uses weighted random selection based on probabilities
+         * Animates the wheel rotation
+         */
+        function spinWheel() {
+            const spinButton = document.getElementById('spinButton');
+            const wheel = document.getElementById('wheel');
+
+            // Disable button during spin
+            spinButton.disabled = true;
+
+            // Weighted random selection
+            const randomValue = Math.random() * 100;
+            let cumulativeProbability = 0;
+            let selectedSegmentIndex = 0;
+
+            for (let i = 0; i < WHEEL_CONFIG.length; i++) {
+                cumulativeProbability += WHEEL_CONFIG[i].probability;
+                if (randomValue < cumulativeProbability) {
+                    selectedSegmentIndex = i;
+                    break;
+                }
+            }
+
+            const selectedSegment = WHEEL_CONFIG[selectedSegmentIndex];
+
+            // Calculate rotation
+            const degreesPerSegment = 360 / WHEEL_CONFIG.length;
+            const baseRotation = 360 * 5; // 5 full rotations
+            const segmentRotation = selectedSegmentIndex * degreesPerSegment;
+            const centerOffset = degreesPerSegment / 2;
+            const finalRotation = baseRotation + segmentRotation + centerOffset;
+
+            // Apply rotation
+            wheel.style.transform = `rotate(${finalRotation}deg)`;
+
+            // After spin completes
+            setTimeout(() => {
+                state.currentMultiplier = selectedSegment.value;
+                saveState();
+                updateMultiplierDisplay();
+
+                // Reset wheel rotation for next spin
+                wheel.style.transition = 'none';
+                wheel.style.transform = 'rotate(0deg)';
+                setTimeout(() => {
+                    wheel.style.transition = 'transform 3s cubic-bezier(0.17, 0.67, 0.12, 0.99)';
+                }, 50);
+
+                spinButton.disabled = false;
+            }, SPIN_DURATION);
+        }
+
+        /* ========================================
+           RENDERING
+           ======================================== */
+
+        /**
+         * Main render function
+         * Updates all UI elements based on current state
+         */
+        function render() {
+            renderLeaderboard();
+            updateMultiplierDisplay();
+            updateLastDonor();
+            updateTopDonor();
+            updateUndoButton();
+        }
+
+        /**
+         * Render the leaderboard table
+         * Sorts players by score descending
+         * Highlights top 3 positions
+         */
+        function renderLeaderboard() {
+            const tbody = document.getElementById('leaderboardBody');
+            tbody.innerHTML = '';
+
+            // Sort players by score descending
+            const sortedPlayers = Object.entries(state.players)
+                .map(([name, data]) => ({ name, ...data }))
+                .sort((a, b) => b.score - a.score);
+
+            sortedPlayers.forEach((player, index) => {
+                const rank = index + 1;
+                const row = document.createElement('tr');
+
+                // Add rank class for top 3
+                if (rank === 1) row.classList.add('rank-1');
+                else if (rank === 2) row.classList.add('rank-2');
+                else if (rank === 3) row.classList.add('rank-3');
+
+                row.innerHTML = `
+                    <td>${rank}</td>
+                    <td>${player.name}</td>
+                    <td class="score">${player.score.toFixed(2)} €</td>
+                `;
+
+                tbody.appendChild(row);
+            });
+
+            // Show message if empty
+            if (sortedPlayers.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; padding: 40px; opacity: 0.5;">Aucun joueur pour le moment...</td></tr>';
+            }
+        }
+
+        /**
+         * Update the current multiplier display
+         * Adds bounce animation
+         */
+        function updateMultiplierDisplay() {
+            const display = document.getElementById('currentMultiplier');
+            display.textContent = `x${state.currentMultiplier}`;
+
+            // Trigger animation
+            display.classList.remove('animate');
+            void display.offsetWidth; // Force reflow
+            display.classList.add('animate');
+        }
+
+        /**
+         * Update the last donor display
+         */
+        function updateLastDonor() {
+            const nameEl = document.getElementById('lastDonorName');
+            const amountEl = document.getElementById('lastDonorAmount');
+
+            if (state.lastDonor) {
+                nameEl.textContent = state.lastDonor.name;
+                amountEl.textContent = `${state.lastDonor.amount.toFixed(2)} €`;
+            } else {
+                nameEl.textContent = '-';
+                amountEl.textContent = '-';
+            }
+        }
+
+        /**
+         * Update the top donor display
+         * Top donor is determined by highest total contributed (base amounts, not multiplied)
+         */
+        function updateTopDonor() {
+            const nameEl = document.getElementById('topDonorName');
+            const amountEl = document.getElementById('topDonorAmount');
+
+            const players = Object.entries(state.players);
+            if (players.length === 0) {
+                nameEl.textContent = '-';
+                amountEl.textContent = '-';
+                return;
+            }
+
+            // Find player with highest total contributed
+            const topDonor = players.reduce((max, [name, data]) => {
+                return data.totalContributed > max.totalContributed
+                    ? { name, ...data }
+                    : max;
+            }, { name: '', totalContributed: 0 });
+
+            nameEl.textContent = topDonor.name;
+            amountEl.textContent = `${topDonor.totalContributed.toFixed(2)} €`;
+        }
+
+        /**
+         * Enable/disable undo button based on history
+         */
+        function updateUndoButton() {
+            document.getElementById('undoButton').disabled = state.history.length === 0;
+        }
+
+        /**
+         * Highlight a player's row briefly
+         */
+        function highlightPlayer(name) {
+            setTimeout(() => {
+                const rows = document.querySelectorAll('#leaderboardBody tr');
+                rows.forEach(row => {
+                    const nameCell = row.querySelector('td:nth-child(2)');
+                    if (nameCell && nameCell.textContent === name) {
+                        row.classList.add('highlight');
+                        setTimeout(() => row.classList.remove('highlight'), 600);
+                    }
+                });
+            }, 50);
+        }
+
+        /* ========================================
+           PERSISTENCE (LOCALSTORAGE + JSON)
+           ======================================== */
+
+        const STORAGE_KEY = 'tiktok_scoreboard_state';
+
+        /**
+         * Save current state to localStorage
+         * Called after every state change
+         */
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.error('Failed to save state:', e);
+            }
+        }
+
+        /**
+         * Load state from localStorage
+         * Called on page load
+         */
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    state = JSON.parse(saved);
+                }
+            } catch (e) {
+                console.error('Failed to load state:', e);
+            }
+        }
+
+        /**
+         * Export current state as JSON file
+         * Downloads a file named prenom_scoreboard_YYYYMMDD_HHMM.json
+         */
+        function exportData() {
+            const timestamp = new Date().toISOString()
+                .replace(/:/g, '-')
+                .replace(/\..+/, '')
+                .replace('T', '_');
+            const filename = `prenom_scoreboard_${timestamp}.json`;
+
+            const dataStr = JSON.stringify(state, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = filename;
+            link.click();
+        }
+
+        /**
+         * Import state from JSON file
+         * Overwrites current state
+         */
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+
+                    // Validate structure
+                    if (!imported.players || typeof imported.currentMultiplier !== 'number') {
+                        throw new Error('Invalid file format');
+                    }
+
+                    state = imported;
+                    saveState();
+                    render();
+
+                    alert('Données importées avec succès !');
+                } catch (error) {
+                    alert('Erreur lors de l\'importation : fichier JSON invalide.');
+                    console.error('Import error:', error);
+                }
+            };
+
+            reader.readAsText(file);
+
+            // Reset file input
+            event.target.value = '';
+        }
+
+        /* ========================================
+           DEVELOPER NOTES
+           ========================================
+
+           HOW TO CLEAR ALL DATA:
+           Open browser console (F12) and run:
+           localStorage.removeItem('tiktok_scoreboard_state');
+           location.reload();
+
+           HOW TO CHANGE WHEEL PROBABILITIES:
+           Edit the WHEEL_CONFIG array at the top of the script.
+           Each segment needs: { value, probability, color }
+           Make sure probabilities sum to 100.
+
+           HOW TO CHANGE SPIN DURATION:
+           Edit SPIN_DURATION constant (in milliseconds).
+           Also update the CSS transition in .wheel if needed.
+
+           HOW TO CHANGE VISUAL THEME:
+           Main colors are defined in CSS:
+           - Primary gradient: #ff006e, #8338ec, #3a86ff
+           - Background: #0f0c29, #302b63, #24243e
+           - Gold: #FFD700
+           - Silver: #C0C0C0
+           - Bronze: #CD7F32
+
+           Search for these colors in the <style> section to customize.
+
+           DATA STRUCTURE:
+           state = {
+             players: {
+               "Name": {
+                 score: 100.50,           // Total score (with multipliers)
+                 totalContributed: 50.25  // Sum of base gift amounts
+               }
+             },
+             currentMultiplier: 2,
+             lastDonor: {
+               name: "Name",
+               amount: 10.00  // Amount after multiplier
+             },
+             history: [
+               {
+                 name: "Name",
+                 amount: 10.00,       // Amount after multiplier
+                 baseAmount: 5.00,    // Original gift amount
+                 multiplier: 2
+               }
+             ]
+           }
+
+           ======================================== */
+    </script>
+</body>
+</html>
